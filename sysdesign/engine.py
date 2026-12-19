@@ -208,7 +208,7 @@ class Simulation:
         cfg = self.config
         rate = cfg.request_rate
         if cfg.burst_pattern == "spikes":
-            phase = self.now % cfg.burst_period
+            phase = (self.now + cfg.burst_offset_s) % cfg.burst_period
             if phase < cfg.burst_duration:
                 rate *= cfg.burst_multiplier
         return rate

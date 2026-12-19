@@ -30,7 +30,8 @@ SCENARIOS: dict[str, dict] = {
             "request_rate": 600, "read_ratio": 0.85, "static_ratio": 0.3,
             "server_count": 3, "cache_enabled": True, "cache_size": 300,
             "cdn_enabled": True, "queue_enabled": True,
-            "worker_count": 8, "job_ratio": 0.6, "replica_count": 2,
+            "worker_count": 18, "job_ratio": 0.6, "job_time_s": 0.4,
+            "replica_count": 2,
         },
         "events": [],
     },
@@ -48,10 +49,11 @@ SCENARIOS: dict[str, dict] = {
         "try": "Add servers before a spike. Compare round-robin with "
                "least-connections during the spike.",
         "config": {
-            "request_rate": 120, "read_ratio": 0.4, "static_ratio": 0.0,
-            "burst_pattern": "spikes", "burst_multiplier": 6.0,
+            "request_rate": 100, "read_ratio": 0.4, "static_ratio": 0.0,
+            "burst_pattern": "spikes", "burst_multiplier": 5.0,
             "burst_period": 45.0, "burst_duration": 12.0,
-            "server_count": 2, "cache_enabled": True,
+            "burst_offset_s": 33.0, "job_ratio": 0.1, "worker_count": 10,
+            "server_count": 3, "cache_enabled": True,
         },
         "events": [],
     },
@@ -91,8 +93,9 @@ SCENARIOS: dict[str, dict] = {
         "try": "Revive the server. Then kill servers until none are "
                "left and watch every request fail.",
         "config": {
-            "request_rate": 650, "read_ratio": 0.8, "static_ratio": 0.1,
-            "server_count": 3, "cache_enabled": True, "cdn_enabled": True,
+            "request_rate": 420, "read_ratio": 0.8, "static_ratio": 0.1,
+            "server_count": 3, "server_capacity": 10, "worker_count": 12,
+            "cache_enabled": True, "cdn_enabled": True,
         },
         "events": [(8.0, "kill_server", None)],
     },
@@ -113,7 +116,7 @@ SCENARIOS: dict[str, dict] = {
                "because the slow job runs inline.",
         "config": {
             "request_rate": 400, "read_ratio": 0.5, "static_ratio": 0.0,
-            "server_count": 3, "queue_enabled": True,
+            "server_count": 4, "queue_enabled": True,
             "job_ratio": 0.9, "worker_count": 2, "job_time_s": 0.8,
         },
         "events": [],
@@ -132,10 +135,10 @@ SCENARIOS: dict[str, dict] = {
         "try": "Turn the cache on to shield the database. Or add "
                "more shards and see whether the heat spreads.",
         "config": {
-            "request_rate": 700, "read_ratio": 0.7, "static_ratio": 0.0,
+            "request_rate": 450, "read_ratio": 0.7, "static_ratio": 0.0,
             "keyspace": 200, "zipf": 1.6, "cache_enabled": False,
             "shard_count": 4, "replica_count": 1, "server_count": 4,
-            "db_concurrency": 8,
+            "db_concurrency": 12, "worker_count": 16, "job_ratio": 0.15,
         },
         "events": [],
     },

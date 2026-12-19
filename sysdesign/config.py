@@ -24,6 +24,7 @@ _RANGES = {
     "burst_multiplier": (1.0, 20.0),
     "burst_period": (5.0, 600.0),
     "burst_duration": (1.0, 300.0),
+    "burst_offset_s": (0.0, 600.0),
     "server_count": (1, 12),
     "server_capacity": (1, 200),
     "app_time_ms": (0.1, 1000.0),
@@ -73,6 +74,7 @@ class SimConfig:
     burst_multiplier: float = 4.0      # rate multiplier during a spike
     burst_period: float = 60.0         # seconds between spike starts
     burst_duration: float = 15.0       # seconds each spike lasts
+    burst_offset_s: float = 0.0        # phase shift, so spikes can start later
 
     # --- load balancer + servers ---
     lb_strategy: str = "round_robin"
