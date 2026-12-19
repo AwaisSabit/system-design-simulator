@@ -98,8 +98,8 @@ class SimConfig:
 
     # --- message queue ---
     queue_enabled: bool = True
-    job_ratio: float = 0.5             # fraction of writes that enqueue a job
-    worker_count: int = 4
+    job_ratio: float = 0.25            # fraction of writes that enqueue a job
+    worker_count: int = 8
     job_time_s: float = 0.5
 
     # --- rate limiting (at the gateway) ---

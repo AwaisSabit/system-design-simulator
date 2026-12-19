@@ -57,8 +57,12 @@ class Metrics:
         total = len(self._recent)
         errors = sum(1 for _, _, ok in self._recent if not ok)
         span = min(self.WINDOW_S, max(now, 0.001))
+        successes = total - errors
         return {
-            "throughput_rps": round(total / span, 1) if total else 0.0,
+            # Throughput = successful requests per second. Errors are
+            # reported separately so an overloaded system cannot look
+            # "fast" by failing quickly.
+            "throughput_rps": round(successes / span, 1) if total else 0.0,
             "avg_latency_ms": round(1000 * sum(latencies) / len(latencies), 1)
                               if latencies else 0.0,
             "p95_latency_ms": round(1000 * percentile(latencies, 95), 1),
