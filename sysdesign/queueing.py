@@ -59,20 +59,32 @@ class MessageQueue:
             self.busy.append(job)
 
     def advance(self, dt: float, now: float) -> int:
-        """Move worker time forward; returns jobs completed this step."""
+        """Move worker time forward; returns jobs completed this step.
+
+        `now` is the time at the end of the interval. Leftover time
+        after a job finishes is spent on the next job, so a worker
+        never idles inside a step while work is waiting.
+        """
         done = 0
-        still_busy = []
-        for job in self.busy:
-            job.time_left -= dt
-            if job.time_left <= 0:
-                done += 1
-                self.completed += 1
-                self.total_turnaround_s += now - job.enqueued_at
-            else:
-                still_busy.append(job)
-        self.busy = still_busy
-        if done:
-            self._assign(now)
+        remaining = dt
+        while remaining > 1e-12 and self.busy:
+            step = min(remaining,
+                       min(job.time_left for job in self.busy))
+            step = max(step, 0.0)
+            for job in self.busy:
+                job.time_left -= step
+            remaining -= step
+            finished = [j for j in self.busy if j.time_left <= 1e-9]
+            if finished:
+                finish_time = now - remaining
+                for job in finished:
+                    done += 1
+                    self.completed += 1
+                    self.total_turnaround_s += finish_time - job.enqueued_at
+                self.busy = [j for j in self.busy if j.time_left > 1e-9]
+                self._assign(finish_time)
+            elif step == 0:
+                break
         return done
 
     @property
