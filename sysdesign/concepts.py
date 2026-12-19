@@ -1,7 +1,7 @@
 """The concept guide: fourteen system design concepts in plain words.
 
-Each entry follows the same shape as Sir Awais's daily lessons:
-what it is, why we use it (with an example from his own projects),
+Each entry follows the same shape:
+what it is, why we use it (with a real-world example),
 what to watch in this simulator, and one honest rule.
 
 Thirteen concepts are simulated live by the engine. Microservices
@@ -21,12 +21,12 @@ CONCEPTS: list[dict] = [
         "what": "Handling more load by adding more capacity — more "
                 "servers, more workers, more replicas — instead of "
                 "one bigger machine.",
-        "why": "Yemek Scan at lunch: traffic multiplies for an hour. "
-               "Scaling out lets you add servers for the rush and "
-               "remove them after, instead of buying for the peak.",
+        "why": "A restaurant platform at lunch: traffic multiplies "
+               "for an hour. Scaling out lets you add servers for the "
+               "rush and remove them after, instead of buying for the peak.",
         "watch": "Raise the request rate until errors appear, then "
                  "add servers live and watch error rate and p95 "
-                 "latency fall. Try the AttendFlow check-in spike.",
+                 "latency fall. Try the morning check-in spike.",
         "rule": "Scale the bottleneck you measured, not the one you "
                 "imagined.",
     },
@@ -37,7 +37,7 @@ CONCEPTS: list[dict] = [
         "what": "The system stays up and answering even when parts "
                 "of it fail. Measured as the share of requests that "
                 "succeed.",
-        "why": "If one Yemek Scan server dies during lunch and the "
+        "why": "If one server dies during lunch and the restaurant "
                "site still takes orders, that is availability. "
                "Customers do not care which server answered.",
         "watch": "Run 'A server dies at peak'. A few requests fail, "
@@ -54,9 +54,9 @@ CONCEPTS: list[dict] = [
                 "wrong: dead servers, slow databases, traffic "
                 "floods. Fault tolerance is designing for failure "
                 "instead of hoping it never happens.",
-        "why": "AttendFlow at 9 AM: a spike, a slow database, one "
-               "server restarting. Check-ins must still record, or "
-               "people are marked absent wrongly.",
+        "why": "An office attendance system at 9 AM: a spike, a "
+               "slow database, one server restarting. Check-ins must "
+               "still record, or people are marked absent wrongly.",
         "watch": "Kill servers, kill the primary, flood the rate. "
                  "Watch which failures the system absorbs and which "
                  "ones take it down.",
@@ -72,9 +72,9 @@ CONCEPTS: list[dict] = [
                 "idle. Strategies: round-robin (take turns), "
                 "least-connections (send to the emptiest), random, "
                 "and sticky (pin each client to one server).",
-        "why": "JobBoard with three app servers: the balancer is "
-               "why adding a server actually helps instead of one "
-               "server taking everything.",
+        "why": "A job board website with three app servers: the "
+               "balancer is why adding a server actually helps instead "
+               "of one server taking everything.",
         "watch": "Switch strategies under load and compare per-"
                  "server load bars. Sticky looks fine until one "
                  "heavy client overloads its pinned server.",
@@ -89,7 +89,7 @@ CONCEPTS: list[dict] = [
                 "reads never reach the database. Entries expire "
                 "after a TTL; when the cache is full, the least "
                 "recently used entry is evicted (LRU).",
-        "why": "Yemek Scan menus change rarely but are read "
+        "why": "Restaurant menus change rarely but are read "
                "constantly. Caching the menu means the database "
                "only works when a menu actually changes.",
         "watch": "Cache hit ratio climbing as hot keys fill the "
@@ -107,9 +107,9 @@ CONCEPTS: list[dict] = [
                 "to replicas. Replicas serve reads, spreading read "
                 "load. Copying takes time — replication lag — so a "
                 "replica can briefly serve yesterday's answer.",
-        "why": "JobBoard is read-heavy: thousands browse jobs, few "
-               "post them. Replicas absorb the browsing; a new job "
-               "appearing a second late harms nobody.",
+        "why": "A job board website is read-heavy: thousands "
+               "browse jobs, few post them. Replicas absorb the "
+               "browsing; a new job appearing a second late harms nobody.",
         "watch": "Stale reads counter rising with lag and write "
                  "rate. Add replicas and watch read load spread.",
         "rule": "Replication buys read scale and survival, paid "
@@ -123,9 +123,9 @@ CONCEPTS: list[dict] = [
         "what": "Split the data itself across databases by key: "
                 "each shard owns a slice. Writes scale too, not "
                 "just reads — but only if the load spreads evenly.",
-        "why": "TICZEN orders split by customer: each shard holds "
-                "its customers' orders. One celebrity customer "
-                "ordering non-stop would cook a single shard.",
+        "why": "Orders at an online watch store split by customer: "
+                "each shard holds its customers' orders. One celebrity "
+                "customer ordering non-stop would cook a single shard.",
         "watch": "Run 'Hot shard': one shard's queue and load tower "
                  "over the others while they idle.",
         "rule": "Sharding is the last resort, not the first — and "
@@ -139,7 +139,7 @@ CONCEPTS: list[dict] = [
                 "the background. The user gets a fast response, "
                 "bursts are absorbed by the backlog, and workers "
                 "scale independently of the web servers.",
-        "why": "A Yemek Scan order triggers kitchen notifications, "
+        "why": "A restaurant order triggers kitchen notifications, "
                "receipts and reports. The customer should not wait "
                "for any of that — the queue holds it.",
         "watch": "Run 'Queue backlog': depth climbing while "
@@ -157,10 +157,10 @@ CONCEPTS: list[dict] = [
                 "split it into small services (orders, payments, "
                 "notifications), each deployable and scalable alone, "
                 "talking over the network.",
-        "why": "Yemek Scan is a modular monolith on purpose: one "
-               "Django app with clean module boundaries. Splitting "
-               "into services now would add network failure modes "
-               "before the team or load needs it.",
+        "why": "A growing restaurant platform chose a modular "
+               "monolith first: one app with clean module boundaries. "
+               "Splitting into services now would add network failure "
+               "modes before the team or load needs it.",
         "watch": "This one is explained, not simulated — honestly. "
                  "The simulator's stages (gateway, app servers, "
                  "queue workers, database) already show separated "
@@ -178,8 +178,8 @@ CONCEPTS: list[dict] = [
                 "authenticates, rate-limits and routes requests to "
                 "the right place, so backend servers never face "
                 "raw internet traffic directly.",
-        "why": "Yemek Scan's public menu traffic and owner "
-               "dashboard traffic enter through one door, where "
+        "why": "A restaurant platform's public menu traffic and "
+               "owner dashboard traffic enter through one door, where "
                "abuse is stopped before it reaches the app.",
         "watch": "Every request in the simulator passes the "
                  "gateway stage first; rate limiting happens there, "
@@ -197,7 +197,7 @@ CONCEPTS: list[dict] = [
                 "the latest write, or refuse) or availability "
                 "(always answer, possibly with stale data). You "
                 "cannot fully have both during a failure.",
-        "why": "A Yemek Scan menu price read can be a second stale "
+        "why": "A restaurant menu price read can be a second stale "
                "(availability). A payment balance cannot "
                "(consistency). Different data, different choice.",
         "watch": "Run 'Primary database dies': eventual mode keeps "
@@ -214,8 +214,8 @@ CONCEPTS: list[dict] = [
                 "A token bucket allows short bursts up to its size, "
                 "then rejects excess with 429 instead of letting it "
                 "crush the servers.",
-        "why": "A bot scraping JobBoard or a buggy client retrying "
-               "in a loop can take the site down for everyone. "
+        "why": "A bot scraping a job board or a buggy client "
+               "retrying in a loop can take the site down for everyone. "
                "Rate limiting sacrifices the flood to save the "
                "customers.",
         "watch": "Run 'Rate limiting at the gateway': rejected "
@@ -231,7 +231,7 @@ CONCEPTS: list[dict] = [
         "what": "Servers keep no session state between requests; "
                 "any server can handle any request. State lives in "
                 "the database or cache, not in one server's memory.",
-        "why": "AttendFlow check-ins can land on any server "
+        "why": "Office check-ins can land on any server "
                "because nothing about the user lives on one "
                "machine. That is what makes scaling and failover "
                "trivial.",
@@ -250,7 +250,7 @@ CONCEPTS: list[dict] = [
                 "edge locations near customers. Image and asset "
                 "requests are answered in milliseconds from the "
                 "edge and never reach your servers.",
-        "why": "Yemek Scan menu photos are most of the bytes and "
+        "why": "Restaurant menu photos are most of the bytes and "
                "rarely change. A CDN serves them near the customer "
                "and your servers only handle real work.",
         "watch": "Run 'CDN serves the menu images': hit ratio "

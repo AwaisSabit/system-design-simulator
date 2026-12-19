@@ -25,8 +25,8 @@ First release of the advanced system design simulator.
 - Live metrics: successful throughput, average and p95 latency,
   error rate, cache/CDN hit ratios, queue depth, stale reads,
   rate-limited count, database queries — with live charts.
-- Nine named scenarios from real projects (Yemek Scan lunch rush,
-  AttendFlow check-in spike, cache stampede, server dies at peak,
+- Nine named scenarios from everyday systems (restaurant lunch
+  rush, morning check-in spike, cache stampede, server dies at peak,
   queue backlog, hot shard, primary dies/CAP, rate limiting,
   CDN menu images).
 - Concept guide covering all fourteen concepts in plain words;

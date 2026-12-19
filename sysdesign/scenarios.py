@@ -1,7 +1,7 @@
-"""Named scenarios: full configurations tied to real projects.
+"""Named scenarios: full configurations from everyday systems.
 
 Each scenario loads a complete configuration, explains the concept
-in plain words with a real example, and says what to watch and what
+in plain words with a real-world example, and says what to watch
 to try. Some schedule a failure a few seconds in, so the lesson
 happens in front of you instead of being described.
 """
@@ -13,14 +13,15 @@ from .engine import Simulation
 
 SCENARIOS: dict[str, dict] = {
     "lunch_rush": {
-        "title": "Yemek Scan lunch rush",
+        "title": "Restaurant lunch rush",
         "concept": "Scalability + Caching + Message Queue",
         "explanation": (
-            "Lunch time at Yemek Scan: hundreds of customers open menus "
-            "at once (reads), some place orders (writes). Menu reads are "
-            "served from cache, menu images from the CDN, and each order "
-            "drops a job in the queue for the kitchen notification "
-            "workers instead of making the customer wait."
+            "Lunch time at a restaurant ordering platform: hundreds of "
+            "customers open menus at once (reads), some place orders "
+            "(writes). Menu reads are served from cache, menu images "
+            "from the CDN, and each order drops a job in the queue for "
+            "the kitchen notification workers instead of making the "
+            "customer wait."
         ),
         "watch": "Throughput holding near the arrival rate, cache and CDN "
                  "hit ratios climbing, queue depth staying small.",
@@ -36,13 +37,13 @@ SCENARIOS: dict[str, dict] = {
         "events": [],
     },
     "checkin_spike": {
-        "title": "AttendFlow morning check-in spike",
+        "title": "Morning check-in spike",
         "concept": "Scalability (bursts) + Load Balancing",
         "explanation": (
             "At 9 AM everyone checks in within the same minutes. "
-            "AttendFlow traffic is quiet, then spikes hard, then quiet "
-            "again. The system must survive the spike without paying "
-            "for peak capacity all day."
+            "An office attendance system is quiet, then spikes hard, "
+            "then quiet again. The system must survive the spike "
+            "without paying for peak capacity all day."
         ),
         "watch": "Error rate and p95 latency during each spike, server "
                  "queues filling, then draining when the spike passes.",
@@ -191,10 +192,10 @@ SCENARIOS: dict[str, dict] = {
         "title": "CDN serves the menu images",
         "concept": "CDN",
         "explanation": (
-            "Most Yemek Scan traffic is menu photos — static files "
-            "that rarely change. The CDN keeps copies at the edge, "
-            "close to customers, so image requests are answered in "
-            "milliseconds and never touch the app servers at all."
+            "Most of a restaurant platform's traffic is menu photos — "
+            "static files that rarely change. The CDN keeps copies at "
+            "the edge, close to customers, so image requests are "
+            "answered in milliseconds and never touch the app servers."
         ),
         "watch": "CDN hit ratio climbing, origin fetches staying "
                  "small, server load dropping.",

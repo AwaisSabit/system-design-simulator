@@ -30,7 +30,7 @@ produce.
 | Database Replication | Primary + replicas, replication lag, honestly counted stale reads |
 | Sharding / Partitioning | Key-hash routing across shards with a shard map; hot shard scenario |
 | Message Queue | Producers, visible backlog, workers you add/remove; inline mode for contrast |
-| Microservices vs Monolith | Explained in the concept guide with the Yemek Scan modular-monolith example |
+| Microservices vs Monolith | Explained in the concept guide with a modular-monolith example |
 | API Gateway | Single entry stage where rate limiting and routing happen |
 | Consistency — CAP Theorem | Strong vs eventual read modes; kill the primary and see the trade-off live |
 | Rate Limiting | Token bucket at the gateway; flood rejected with 429s while servers stay calm |
@@ -38,16 +38,16 @@ produce.
 | CDN | Edge cache for static content with measured hit ratio and origin offload |
 
 The in-app concept guide (`/concepts`) explains each one in plain
-words — what it is, why we use it with examples from AttendFlow,
-JobBoard, TICZEN and Yemek Scan, what to watch in the simulator,
-and one honest rule.
+words — what it is, why we use it with real-world examples
+(a restaurant platform, a job board, an online store), what
+to watch in the simulator, and one honest rule.
 
 ## Scenarios
 
 One click loads a full configuration with an explanation:
 
-- **Yemek Scan lunch rush** — menu reads, CDN images, order queue
-- **AttendFlow morning check-in spike** — quiet, then a 5x burst
+- **Restaurant lunch rush** — menu reads, CDN images, order queue
+- **Morning check-in spike** — quiet, then a 5x burst
 - **Cache stampede** — hot keys expire and the database takes the hit
 - **A server dies at peak** — scheduled failure, watch recovery
 - **Queue backlog** — too few workers, depth climbs; add workers to drain

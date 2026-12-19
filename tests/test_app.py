@@ -16,7 +16,7 @@ def test_index_page_loads(client):
     res = client.get("/")
     assert res.status_code == 200
     assert b"System Design Simulator" in res.data
-    assert b"Yemek Scan lunch rush" in res.data
+    assert b"Restaurant lunch rush" in res.data
 
 
 def test_concepts_page_lists_all_fourteen(client):
@@ -71,7 +71,7 @@ def test_config_update_applies_live(client):
 def test_scenario_load_and_unknown_scenario(client):
     res = client.post("/api/sim/scenario/lunch_rush", json={})
     body = res.get_json()
-    assert body["scenario"]["title"] == "Yemek Scan lunch rush"
+    assert body["scenario"]["title"] == "Restaurant lunch rush"
     assert body["state"]["scenario"] == "lunch_rush"
     assert client.post("/api/sim/scenario/nope", json={}).status_code == 404
 
