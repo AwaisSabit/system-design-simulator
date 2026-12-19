@@ -479,6 +479,80 @@ class Simulation:
         ]
 
     # ------------------------------------------------------------------
+    # failure injection
+    # ------------------------------------------------------------------
+    def schedule(self, at_time: float, action: str, arg=None) -> None:
+        """Schedule an engine action (used by scenarios)."""
+        self.scheduled.append((at_time, action, arg))
+
+    def kill_server(self, server_id: int | None = None) -> bool:
+        """Kill a server mid-run. Its in-flight and queued requests
+        fail; the load balancer routes new requests around it."""
+        target = None
+        for s in self.servers:
+            if s.alive and (server_id is None or s.id == server_id):
+                target = s
+                break
+        if target is None:
+            return False
+        target.alive = False
+        target.draining = False
+        victims = [r for r in self.inflight if r.server is target]
+        for req in victims:
+            target.failed += 1
+            self._finish(req, ok=False)
+        target.active.clear()
+        target.queue.clear()
+        self.log_event(
+            f"Server {target.id} died — {len(victims)} request(s) failed, "
+            "load balancer routing around it")
+        return True
+
+    def revive_server(self, server_id: int | None = None) -> bool:
+        for s in self.servers:
+            if not s.alive and (server_id is None or s.id == server_id):
+                s.alive = True
+                self.log_event(f"Server {s.id} is back online")
+                return True
+        return False
+
+    def kill_primary(self, shard_id: int = 0) -> bool:
+        """Kill a shard's primary. Writes and strong reads to that
+        shard fail; eventual reads keep serving from replicas and
+        grow staler — the CAP trade-off, live."""
+        if not (0 <= shard_id < len(self.shards)):
+            return False
+        primary = self.shards[shard_id].primary
+        if not primary.alive:
+            return False
+        primary.alive = False
+        self._fail_node_requests(primary)
+        self.log_event(
+            f"Primary database (shard {shard_id}) died — writes failing, "
+            "replicas still serving reads")
+        return True
+
+    def revive_primary(self, shard_id: int = 0) -> bool:
+        if not (0 <= shard_id < len(self.shards)):
+            return False
+        primary = self.shards[shard_id].primary
+        if primary.alive:
+            return False
+        primary.alive = True
+        self.log_event(f"Primary database (shard {shard_id}) is back")
+        return True
+
+    def expire_hot_keys(self, count: int = 5) -> int:
+        """Expire the hottest cache keys at once (stampede trigger)."""
+        expired = 0
+        for key in range(min(count, self.config.keyspace)):
+            if self.cache.invalidate(key):
+                expired += 1
+        self.log_event(
+            f"Hottest {count} cache keys expired — watch the database")
+        return expired
+
+    # ------------------------------------------------------------------
     # snapshot for the UI / API
     # ------------------------------------------------------------------
     def state(self) -> dict:
