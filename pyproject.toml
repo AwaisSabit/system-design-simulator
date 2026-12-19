@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sysdesign"
+version = "1.0.0"
+description = "An advanced, honest system design simulator: load balancing, caching, replication, sharding, queues, rate limiting, CDN and failure injection, all computed by a real simulation engine."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Awais Sabit", email = "awaissabit@gmail.com" }]
+dependencies = ["flask>=3.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.setuptools.packages.find]
+include = ["sysdesign*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
