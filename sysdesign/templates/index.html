@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System Design Simulator</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <h1>System Design Simulator</h1>
+    <p>Every number is computed by the engine — nothing is scripted.</p>
+  </div>
+  <div class="transport">
+    <button id="btn-play" class="btn primary" type="button">Pause</button>
+    <button id="btn-step" class="btn" type="button">Step 1s</button>
+    <label class="speed">Speed
+      <select id="sel-speed">
+        <option value="0.25">0.25×</option>
+        <option value="0.5">0.5×</option>
+        <option value="1" selected>1×</option>
+        <option value="2">2×</option>
+        <option value="4">4×</option>
+      </select>
+    </label>
+    <button id="btn-reset" class="btn" type="button">Reset</button>
+    <span class="clock">sim time <strong id="sim-clock">0.0s</strong></span>
+    <a class="btn link" href="/concepts">Concept guide</a>
+  </div>
+</header>
+
+<section class="scenarios card">
+  <h2>Scenarios</h2>
+  <div class="scenario-buttons" id="scenario-buttons">
+    {% for s in scenarios %}
+    <button class="btn scenario" type="button" data-scenario="{{ s.name }}">
+      {{ s.title }}
+    </button>
+    {% endfor %}
+  </div>
+  <div id="scenario-panel" class="scenario-panel" hidden>
+    <h3 id="scenario-title"></h3>
+    <p class="scenario-concept" id="scenario-concept"></p>
+    <p id="scenario-explanation"></p>
+    <p><strong>Watch:</strong> <span id="scenario-watch"></span></p>
+    <p><strong>Try:</strong> <span id="scenario-try"></span></p>
+  </div>
+</section>
+
+<main class="layout">
+  <section class="diagram card">
+    <h2>Live architecture <span class="hint">click a server to kill / revive it</span></h2>
+    <svg id="diagram" viewBox="0 0 1220 600" role="img"
+         aria-label="Live system architecture diagram"></svg>
+    <div class="failure-bar">
+      <button id="btn-kill-server" class="btn danger" type="button">Kill a server</button>
+      <button id="btn-revive-server" class="btn" type="button">Revive server</button>
+      <button id="btn-kill-primary" class="btn danger" type="button">Kill primary DB</button>
+      <button id="btn-revive-primary" class="btn" type="button">Revive primary</button>
+      <button id="btn-expire" class="btn" type="button">Expire hot keys</button>
+    </div>
+    <div class="events">
+      <h3>Events</h3>
+      <ul id="events"></ul>
+    </div>
+  </section>
+
+  <aside class="side">
+    <section class="metrics card">
+      <h2>Live metrics</h2>
+      <div class="metric-grid">
+        <div class="metric"><span class="m-label">Throughput</span>
+          <span class="m-value" id="m-throughput">–</span><span class="m-unit">req/s ok</span></div>
+        <div class="metric"><span class="m-label">Avg latency</span>
+          <span class="m-value" id="m-avg">–</span><span class="m-unit">ms</span></div>
+        <div class="metric"><span class="m-label">p95 latency</span>
+          <span class="m-value" id="m-p95">–</span><span class="m-unit">ms</span></div>
+        <div class="metric"><span class="m-label">Error rate</span>
+          <span class="m-value" id="m-errors">–</span><span class="m-unit">%</span></div>
+        <div class="metric"><span class="m-label">Cache hit ratio</span>
+          <span class="m-value" id="m-cache">–</span><span class="m-unit">%</span></div>
+        <div class="metric"><span class="m-label">CDN hit ratio</span>
+          <span class="m-value" id="m-cdn">–</span><span class="m-unit">%</span></div>
+        <div class="metric"><span class="m-label">Queue depth</span>
+          <span class="m-value" id="m-queue">–</span><span class="m-unit">jobs</span></div>
+        <div class="metric"><span class="m-label">Stale reads</span>
+          <span class="m-value" id="m-stale">–</span><span class="m-unit">total</span></div>
+        <div class="metric"><span class="m-label">Rate limited</span>
+          <span class="m-value" id="m-limited">–</span><span class="m-unit">total</span></div>
+        <div class="metric"><span class="m-label">DB queries</span>
+          <span class="m-value" id="m-db">–</span><span class="m-unit">total</span></div>
+      </div>
+      <div class="charts">
+        <figure><figcaption>Throughput (req/s)</figcaption>
+          <canvas id="chart-throughput" width="320" height="70"></canvas></figure>
+        <figure><figcaption>p95 latency (ms)</figcaption>
+          <canvas id="chart-p95" width="320" height="70"></canvas></figure>
+        <figure><figcaption>Queue depth (jobs)</figcaption>
+          <canvas id="chart-queue" width="320" height="70"></canvas></figure>
+      </div>
+    </section>
+
+    <section class="controls card">
+      <h2>Controls</h2>
+
+      <fieldset>
+        <legend>Traffic</legend>
+        <label>Request rate <span class="val" id="v-request_rate"></span>
+          <input type="range" id="c-request_rate" min="10" max="2000" step="10"></label>
+        <label>Read ratio <span class="val" id="v-read_ratio"></span>
+          <input type="range" id="c-read_ratio" min="0" max="1" step="0.05"></label>
+        <label>Static (CDN) ratio <span class="val" id="v-static_ratio"></span>
+          <input type="range" id="c-static_ratio" min="0" max="0.9" step="0.05"></label>
+        <label>Key popularity skew (Zipf) <span class="val" id="v-zipf"></span>
+          <input type="range" id="c-zipf" min="0" max="1.8" step="0.1"></label>
+        <label>Pattern
+          <select id="c-burst_pattern">
+            <option value="steady">Steady</option>
+            <option value="spikes">Spikes</option>
+          </select></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Servers &amp; load balancer</legend>
+        <label>Servers <span class="val" id="v-server_count"></span>
+          <input type="range" id="c-server_count" min="1" max="12" step="1"></label>
+        <label>Capacity per server <span class="val" id="v-server_capacity"></span>
+          <input type="range" id="c-server_capacity" min="1" max="40" step="1"></label>
+        <label>Strategy
+          <select id="c-lb_strategy">
+            <option value="round_robin">Round-robin</option>
+            <option value="least_connections">Least connections</option>
+            <option value="random">Random</option>
+            <option value="sticky">Sticky sessions</option>
+          </select></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Cache</legend>
+        <label class="check"><input type="checkbox" id="c-cache_enabled"> Cache on</label>
+        <label>Size (entries) <span class="val" id="v-cache_size"></span>
+          <input type="range" id="c-cache_size" min="0" max="2000" step="10"></label>
+        <label>TTL (seconds) <span class="val" id="v-cache_ttl_s"></span>
+          <input type="range" id="c-cache_ttl_s" min="1" max="120" step="1"></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Database</legend>
+        <label>Replicas per shard <span class="val" id="v-replica_count"></span>
+          <input type="range" id="c-replica_count" min="0" max="6" step="1"></label>
+        <label>Replication lag (s) <span class="val" id="v-replication_lag_s"></span>
+          <input type="range" id="c-replication_lag_s" min="0" max="10" step="0.25"></label>
+        <label>Shards <span class="val" id="v-shard_count"></span>
+          <input type="range" id="c-shard_count" min="1" max="8" step="1"></label>
+        <label>Consistency
+          <select id="c-consistency">
+            <option value="eventual">Eventual (reads from replicas)</option>
+            <option value="strong">Strong (reads from primary)</option>
+          </select></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Message queue</legend>
+        <label class="check"><input type="checkbox" id="c-queue_enabled"> Queue on
+          (off = jobs run inline)</label>
+        <label>Workers <span class="val" id="v-worker_count"></span>
+          <input type="range" id="c-worker_count" min="0" max="30" step="1"></label>
+        <label>Job ratio of writes <span class="val" id="v-job_ratio"></span>
+          <input type="range" id="c-job_ratio" min="0" max="1" step="0.05"></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Gateway &amp; CDN</legend>
+        <label class="check"><input type="checkbox" id="c-rate_limit_enabled"> Rate limiting on</label>
+        <label>Rate limit (req/s) <span class="val" id="v-rate_limit_rps"></span>
+          <input type="range" id="c-rate_limit_rps" min="50" max="2000" step="10"></label>
+        <label class="check"><input type="checkbox" id="c-cdn_enabled"> CDN on</label>
+      </fieldset>
+    </section>
+  </aside>
+</main>
+
+<footer>
+  <p>A teaching simulation with simplified timings — numbers are modelled
+     by the engine, not measured from real infrastructure.
+     <a href="/concepts">Read the concept guide</a>.</p>
+</footer>
+
+<script src="{{ url_for('static', filename='simulator.js') }}"></script>
+</body>
+</html>
