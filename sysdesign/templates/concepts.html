@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept Guide — System Design Simulator</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <h1>Concept Guide</h1>
+    <p>Fourteen system design concepts in plain words, with examples
+       from AttendFlow, JobBoard, TICZEN and Yemek Scan.</p>
+  </div>
+  <div class="transport">
+    <a class="btn primary" href="/">Back to the simulator</a>
+  </div>
+</header>
+
+<main class="concept-grid">
+  {% for c in concepts %}
+  <article class="concept-card" id="{{ c.slug }}">
+    <h2>{{ c.name }}
+      {% if c.simulated %}
+      <span class="badge live">Simulated live</span>
+      {% else %}
+      <span class="badge explained">Explained honestly</span>
+      {% endif %}
+    </h2>
+    <p><strong>What it is.</strong> {{ c.what }}</p>
+    <p><strong>Why we use it.</strong> {{ c.why }}</p>
+    <p class="watch"><strong>Watch in the simulator.</strong> {{ c.watch }}</p>
+    <p class="rule">{{ c.rule }}</p>
+  </article>
+  {% endfor %}
+</main>
+
+<footer>
+  <p>Thirteen concepts run live in the engine. Microservices vs monolith
+     is explained rather than faked — splitting an app into services is
+     an architecture decision, not a number a simulator can honestly
+     produce.</p>
+</footer>
+</body>
+</html>
